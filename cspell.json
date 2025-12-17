@@ -1,0 +1,25 @@
+{
+    "version": "0.2",
+    "language": "en",
+    "words": [
+        "github",
+        "repo",
+        "linter",
+        "vscode",
+        "cspell",
+        "harper",
+        "vale",
+        "devs",
+        "workflow",
+        "redhat",
+        "kubernetes"
+    ],
+    "ignorePaths": [
+        "node_modules",
+        "dist",
+        "build",
+        "*.lock",
+        ".git",
+        "styles"
+    ]
+}

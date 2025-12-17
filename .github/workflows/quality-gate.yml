@@ -1,0 +1,75 @@
+name: Quality Gate
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  # --- JOB 1: SPELLING (CSpell) ---
+  spelling:
+    name: Spelling Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Run CSpell
+        uses: streetsidesoftware/cspell-action@v6
+        with:
+          strict: true
+          incremental_files_only: false
+          config: cspell.json
+
+  # --- JOB 2: GRAMMAR (Harper) ---
+  grammar:
+    name: Grammar Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      - name: Install Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo Registry
+        uses: actions/cache@v3
+        with:
+          path: ~/.cargo/bin/harper-ls
+          key: ${{ runner.os }}-harper-ls
+
+      - name: Install Harper
+        run: |
+          if ! command -v harper-ls &> /dev/null; then
+            cargo install harper-ls --locked
+          fi
+
+      - name: Run Harper Grammar Check
+        run: |
+          find . -name "*.md" -type f -print0 | xargs -0 -I {} harper-ls --lint {}
+
+  # --- JOB 3: STYLE (Vale) ---
+  style:
+    name: Style Guide Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source
+        uses: actions/checkout@v4
+
+      # This action automatically reads '.vale.ini'
+      # It sees "Packages = X", downloads X, and runs the check.
+      - name: Run Vale
+        uses: errata-ai/vale-action@reviewdog
+        with:
+          reporter: github-pr-review
+          filter_mode: nofilter
+          fail_on_error: true
+          files: '.'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,15 @@
+# Node & Build
+node_modules/
+dist/
+build/
+
+# VS Code (Keep project settings, ignore user overrides)
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Vale Styles
+# We ignore these so they are downloaded fresh by CI/Devs.
+# If you prefer to "freeze" styles, remove these lines and commit the folder.
+styles/
+!styles/.keep
